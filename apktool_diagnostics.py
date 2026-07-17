@@ -80,9 +80,15 @@ def _iter_string_pools(data: bytes):
                 if stringCount == 0 or size <= 0 or size > len(data) - off:
                     off += 4
                     continue
+                # Sanity bounds: a coincidental 0x0001 match on non-chunk
+                # bytes can yield a garbage stringCount that would try to
+                # allocate/iterate absurdly - bail out instead of OOMing.
+                idx_off = off + 28
+                if stringCount > 5_000_000 or idx_off + stringCount * 4 > off + size:
+                    off += 4
+                    continue
                 is_utf8 = bool(flags & (1 << 8))
                 strings = []
-                idx_off = off + 28
                 base = off + stringsStart
                 for i in range(stringCount):
                     entry_off = struct.unpack_from('<I', data, idx_off + i * 4)[0]
@@ -284,7 +290,7 @@ def roundtrip_diff(apktool_jar: Path, apk: Path, workdir: Path, aapt2: Path = No
     summary = {}
     for src in (missing_classified, diverged_classified):
         for k, v in src.items():
-            summary[k] = len(v)
+            summary[k] = summary.get(k, 0) + len(v)
 
     return {
         "verdict": "NEEDS_DEX_DIFF" if dex_to_check else ("FAIL" if (anomalies_missing or anomalies_diverged) else "PASS"),
