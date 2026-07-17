@@ -1,0 +1,75 @@
+{
+  "fdroid": {
+    "security_scan": {
+      "scanned": true,
+      "apk": "../test.apk",
+      "verdict": "CLEAN",
+      "findings": [],
+      "finding_count": 0
+    },
+    "roundtrip": {
+      "verdict": "NEEDS_DEX_DIFF",
+      "rebuilt_apk_path": "corpus_work/rt_rebuilt.apk",
+      "entry_count": {
+        "original": 1119,
+        "rebuilt": 1107
+      },
+      "summary": {
+        "expected_signing_metadata_stripped": 12,
+        "expected_resource_renamed": 839,
+        "expected_sdk_qualifier_pruned_by_original_build": 12,
+        "expected_binary_xml_lineno_metadata_only": 218,
+        "needs_dex_diff": 2
+      },
+      "anomalies": {
+        "missing_entries": [],
+        "content_diverged": []
+      },
+      "dex_entries_to_check": [
+        "classes.dex",
+        "classes2.dex"
+      ]
+    },
+    "dex_diff": {
+      "classes.dex": {
+        "verdict": "PASS_semantically_identical",
+        "classes_only_in_original": [],
+        "classes_only_in_rebuilt": [],
+        "classes_with_real_instruction_diffs": []
+      },
+      "classes2.dex": {
+        "verdict": "ANOMALY",
+        "classes_only_in_original": [],
+        "classes_only_in_rebuilt": [],
+        "classes_with_real_instruction_diffs": [
+          "org/bouncycastle/pqc/jcajce/provider/mceliece/BCMcEliecePrivateKey.smali",
+          "org/bouncycastle/pqc/jcajce/provider/rainbow/BCRainbowPrivateKey.smali"
+        ]
+      }
+    }
+  },
+  "newpipe": {
+    "security_scan": {
+      "scanned": true,
+      "apk": "../newpipe.apk",
+      "verdict": "CLEAN",
+      "findings": [],
+      "finding_count": 0
+    },
+    "roundtrip": {
+      "verdict": "FAIL",
+      "stage": "build",
+      "error": "I: Using Apktool 2.9.3\nI: Checking whether sources has changed...\nI: Smaling smali folder into classes.dex...\nI: Checking whether sources has changed...\nI: Smaling smali_classes2 folder into classes2.dex...\nI: Checking whether resources has changed...\nI: Building resources...\nW: /home/claude/toolkit/corpus_work/rt_decoded/res/xml-v22/_generated_res_locale_config.xml:2: error: attribute android:defaultLocale not found.\nW: error: failed linking file resources.\nbrut.androlib.exceptions.AndrolibException: brut.common.BrutException: could not exec (exit code = 1): [/tmp/brut_util_Jar_173058901532066100945906811082257095014.tmp, link, -o, /tmp/APKTOOL6460507551311716469.tmp, --package-id, 127, --min-sdk-version, 21, --target-sdk-version, 35, --version-code, 1013, --version-name, 0.28.8, --no-auto-version, --no-version-vectors, --no-version-transitions, --no-resource-deduping, --allow-reserved-package-id, --no-compile-sdk-metadata, --warn-manifest-validation, -e, /tmp/APKTOOL7352105613109041477.tmp, -0, arsc, -I, /root/.local/share/apktool/framework/1.apk, --manifest, /home/claude/toolkit/corpus_work/rt_decoded/AndroidManifest.xml, /home/claude/toolkit/corpus_work/rt_decoded/build/resources.zip]\n"
+    },
+    "framework_check": {
+      "verdict": "FRAMEWORK_GAP",
+      "missing_attributes": [
+        "defaultLocale"
+      ],
+      "missing_resources": [],
+      "diagnosis": [
+        "android:defaultLocale - introduced in API 35; install a framework for API 35+ (`apktool if <framework.apk>`)"
+      ]
+    }
+  }
+}
