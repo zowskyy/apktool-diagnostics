@@ -64,11 +64,20 @@ See `sample_corpus_report.json` for a complete run against two real APKs:
 
 - **[CVE-2026-39973](SECURITY_FINDING_CVE-2026-39973.md)** — Path traversal in apktool v3.0.0/3.0.1. Reproduced end-to-end: binary-patched malicious APK → 18 files written outside sandbox on vulnerable build → files correctly contained on fixed build. Not theoretical, empirically verified.
 
-## Next: Coverage-guided fuzzing
+## Optional: Jazzer coverage-guided fuzzing
 
-Everything here is differential testing against real, whole APKs. The next layer is **coverage-guided fuzzing** with [Jazzer](https://github.com/CodeIntelligenceTesting/jazzer) (JVM-native, integrates with OSS-Fuzz).
+Everything above is differential testing against real, whole APKs. **Optional next tier:** coverage-guided fuzzing with [Jazzer](https://github.com/CodeIntelligenceTesting/jazzer) (JVM-native, OSS-Fuzz compatible). Not required for `security-scan`, `roundtrip`, or corpus workflows.
 
-See [LOCAL_SETUP.md](LOCAL_SETUP.md) for a concrete harness targeting `ResFileDecoder.java` using Jazzer's built-in File Path Traversal sanitizer.
+| Step | Action |
+|------|--------|
+| 1 | Clone [Apktool](https://github.com/iBotPeaches/Apktool) source locally (JDK 17+) |
+| 2 | Add `ResFileDecoderFuzzTest.java` harness — see [LOCAL_SETUP.md](LOCAL_SETUP.md) §2 |
+| 3 | Run `JAZZER_FUZZ=1 ./gradlew :brut.apktool:apktool-lib:test --tests ResFileDecoderFuzzTest` |
+| 4 | Seed corpus from real `resources.arsc` extractions — see [LOCAL_SETUP.md](LOCAL_SETUP.md) §4 |
+
+Jazzer's built-in File Path Traversal sanitizer targets the same path-construction logic as CVE-2026-39973. Run fuzzing on your machine or CI schedule; the Python toolkit here does not bundle Jazzer.
+
+Before release: `bash scripts/release-audit.sh`
 
 ## Dependencies
 
